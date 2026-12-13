@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${itemPost.postType.name() == 'FOUND'} ? 'Claim Found Item' : 'Report Found Item')}"></head>
+<body>
+<div class="app-layout">
+    <aside th:replace="~{fragments/layout :: sidebar(${activePage})}"></aside>
+
+    <div class="main-wrapper">
+        <header th:replace="~{fragments/layout :: topbar('DIU Helpdesk Verification Request')}"></header>
+
+        <main class="page-content">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title"
+                        th:text="${itemPost.postType.name() == 'FOUND'} ? 'Claim Found Item' : 'Report That You Found This Item'">
+                        Submit Helpdesk Request
+                    </h1>
+                    <p class="page-subtitle">Your request will be reviewed and verified by the DIU Lost &amp; Found Helpdesk Admin.</p>
+                </div>
+                <a th:href="@{/}" class="btn btn-outline">&larr; Back to Posts</a>
+            </div>
+
+            <div class="card form-container">
+                <!-- Linked Item Summary Box -->
+                <div class="item-summary-box">
+                    <img th:if="${itemPost.imagePath != null and !#strings.isEmpty(itemPost.imagePath)}"
+                         th:src="${itemPost.imagePath}"
+                         th:alt="${itemPost.title}"
+                         class="item-summary-thumb">
+
+                    <div style="flex: 1;">
+                        <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 6px; flex-wrap: wrap;">
+                            <span class="badge"
+                                  th:classappend="${itemPost.postType.name() == 'LOST'} ? 'badge-lost' : 'badge-found'"
+                                  th:text="${itemPost.postType.displayName}">FOUND</span>
+                            <span class="badge badge-open" th:text="${itemPost.category}">Category</span>
+                            <span style="font-size: 12.5px; color: var(--text-muted);"
+                                  th:text="'Post #' + ${itemPost.id}">Post #1</span>
+                        </div>
+                        <h2 style="font-size: 18px; color: var(--text-dark); margin-bottom: 4px;" th:text="${itemPost.title}">Item Title</h2>
+                        <p style="font-size: 13.5px; color: var(--text-body); margin-bottom: 6px;" th:text="${itemPost.description}">Description</p>
+                        <div style="font-size: 12.5px; color: var(--text-muted);">
+                            <strong>Location:</strong> <span th:text="${itemPost.location}">Location</span>
+                            &nbsp;&bull;&nbsp;
+                            <strong>Date:</strong> <span th:text="${#temporals.format(itemPost.eventDate, 'dd MMM yyyy')}">Date</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dynamic Helpdesk Notice Banner -->
+                <div th:if="${itemPost.postType.name() == 'FOUND'}" class="alert alert-warning">
+                    <div>
+                        <strong>Ownership Claim Instructions:</strong>
+                        Submit this claim and visit the <strong>DIU Lost &amp; Found Helpdesk</strong> with your
+                        <strong>Student ID</strong> to collect your item after Admin confirmation.
+                    </div>
+                </div>
+
+                <div th:if="${itemPost.postType.name() == 'LOST'}" class="alert alert-info">
+                    <div>
+                        <strong>Found Item Drop-Off Instructions:</strong>
+                        Please drop the item at the <strong>DIU Lost &amp; Found Helpdesk</strong>.
+                        Once the Admin confirms physical drop-off, this post will be marked resolved.
+                    </div>
+                </div>
+
+                <!-- Request Submission Form -->
+                <form th:action="@{/posts/{id}/request(id=${itemPost.id})}"
+                      th:object="${helpdeskRequest}"
+                      method="post">
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="requesterName" class="form-label">Your Full Name <span class="required-star">*</span></label>
+                            <input id="requesterName" type="text" th:field="*{requesterName}" class="form-control"
+                                   placeholder="Enter your full name">
+                            <span class="field-error" th:if="${#fields.hasErrors('requesterName')}" th:errors="*{requesterName}"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="requesterStudentId" class="form-label">DIU Student / Employee ID <span class="required-star">*</span></label>
+                            <input id="requesterStudentId" type="text" th:field="*{requesterStudentId}" class="form-control"
+                                   placeholder="e.g., 252-15-256">
+                            <span class="field-error" th:if="${#fields.hasErrors('requesterStudentId')}" th:errors="*{requesterStudentId}"></span>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="requesterContact" class="form-label">Phone Number or DIU Email <span class="required-star">*</span></label>
+                            <input id="requesterContact" type="text" th:field="*{requesterContact}" class="form-control"
+                                   placeholder="e.g., 017XX-XXXXXX or yourid@diu.edu.bd">
+                            <span class="field-error" th:if="${#fields.hasErrors('requesterContact')}" th:errors="*{requesterContact}"></span>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="verificationNote" class="form-label"
+                                   th:text="${itemPost.postType.name() == 'FOUND'} ? 'Proof of Ownership *' : 'Where/When Found & Drop-off Details *'">
+                                Verification Note *
+                            </label>
+                            <textarea id="verificationNote" th:field="*{verificationNote}" class="form-control"
+                                      th:placeholder="${itemPost.postType.name() == 'FOUND'} ?
+                                          'Describe unique marks, contents, serial number, or wallpaper to prove this item belongs to you...' :
+                                          'Share where and when you found this item, its condition, and when you will drop it at the DIU Helpdesk...'"></textarea>
+                            <span class="field-error" th:if="${#fields.hasErrors('verificationNote')}" th:errors="*{verificationNote}"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit"
+                                th:class="${itemPost.postType.name() == 'FOUND'} ? 'btn btn-success' : 'btn btn-primary'"
+                                th:text="${itemPost.postType.name() == 'FOUND'} ? 'Submit Ownership Claim' : 'Submit Found Report'">
+                            Submit Request
+                        </button>
+                        <a th:href="@{/}" class="btn btn-outline">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin Helpdesk Dashboard')}"></head>
+<body>
+<div class="app-layout">
+    <aside th:replace="~{fragments/layout :: sidebar(${activePage})}"></aside>
+
+    <div class="main-wrapper">
+        <header th:replace="~{fragments/layout :: topbar('Admin Helpdesk Management')}"></header>
+
+        <main class="page-content">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Admin Helpdesk Dashboard</h1>
+                    <p class="page-subtitle">Verify student claims, confirm physical item drop-offs, and moderate portal posts.</p>
+                </div>
+                <a th:href="@{/}" class="btn btn-outline">View Public Portal</a>
+            </div>
+
+            <!-- Flash Notifications -->
+            <div th:if="${successMessage}" class="alert alert-success">
+                <div><strong>Confirmed:</strong> <span th:text="${successMessage}"></span></div>
+            </div>
+            <div th:if="${infoMessage}" class="alert alert-info">
+                <div><strong>Updated:</strong> <span th:text="${infoMessage}"></span></div>
+            </div>
+
+            <!-- Summary Stats -->
+            <section class="admin-stats-grid">
+                <div class="stat-card stat-amber">
+                    <div class="stat-card-label">Pending Requests</div>
+                    <div class="stat-card-number" th:text="${pendingRequestsCount}">0</div>
+                </div>
+                <div class="stat-card stat-blue">
+                    <div class="stat-card-label">Open Posts</div>
+                    <div class="stat-card-number" th:text="${openPostsCount}">0</div>
+                </div>
+                <div class="stat-card stat-green">
+                    <div class="stat-card-label">Resolved Items</div>
+                    <div class="stat-card-number" th:text="${resolvedPostsCount}">0</div>
+                </div>
+                <div class="stat-card stat-navy">
+                    <div class="stat-card-label">Total Posts</div>
+                    <div class="stat-card-number" th:text="${totalPostsCount}">0</div>
+                </div>
+            </section>
+
+            <!-- 1. Pending Helpdesk Requests Table -->
+            <section class="card">
+                <div class="card-header-row">
+                    <h2 class="section-heading">Pending Helpdesk Verification Requests</h2>
+                    <span class="badge badge-pending" th:text="${#lists.size(pendingRequests)} + ' Pending'">0 Pending</span>
+                </div>
+
+                <div th:if="${!#lists.isEmpty(pendingRequests)}" class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Ref ID &amp; Type</th>
+                                <th>Linked Item</th>
+                                <th>Original Reporter</th>
+                                <th>Requester Details</th>
+                                <th>Verification / Drop-Off Note</th>
+                                <th>Admin Decision</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="req : ${pendingRequests}">
+                                <td>
+                                    <div style="font-weight: 700; color: var(--text-dark);" th:text="${req.referenceCode}">DIU-HD-0001</div>
+                                    <div style="margin-top: 5px;">
+                                        <span class="badge"
+                                              th:classappend="${req.requestType.name() == 'CLAIM'} ? 'badge-claim' : 'badge-report'"
+                                              th:text="${req.requestType.displayName}">Claim</span>
+                                    </div>
+                                    <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 5px;"
+                                         th:text="${#temporals.format(req.createdAt, 'dd MMM yyyy, HH:mm')}">Date</div>
+                                </td>
+                                <td>
+                                    <div style="font-weight: 700; color: var(--text-dark);" th:text="${req.itemPost.title}">Item Title</div>
+                                    <div style="font-size: 12.5px; color: var(--text-muted);" th:text="${req.itemPost.location}">Location</div>
+                                    <div style="margin-top: 4px;">
+                                        <span class="badge"
+                                              th:classappend="${req.itemPost.postType.name() == 'LOST'} ? 'badge-lost' : 'badge-found'"
+                                              th:text="${req.itemPost.postType.displayName}">FOUND</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div style="font-weight: 600;" th:text="${req.itemPost.reporterName}">Reporter</div>
+                                    <div style="font-size: 12px; color: var(--text-muted);" th:text="'ID: ' + ${req.itemPost.reporterStudentId}">ID</div>
+                                    <div style="font-size: 12px; color: var(--text-muted);" th:text="${req.itemPost.reporterContact}">Contact</div>
+                                </td>
+                                <td>
+                                    <div style="font-weight: 600;" th:text="${req.requesterName}">Requester</div>
+                                    <div style="font-size: 12px; color: var(--text-muted);" th:text="'ID: ' + ${req.requesterStudentId}">ID</div>
+                                    <div style="font-size: 12px; color: var(--text-muted);" th:text="${req.requesterContact}">Contact</div>
+                                </td>
+                                <td>
+                                    <div class="verification-note-box" th:text="${req.verificationNote}">Note</div>
+                                </td>
+                                <td>
+                                    <form th:action="@{/admin/requests/{id}/approve(id=${req.id})}"
+                                          method="post"
+                                          class="admin-action-stack">
+                                        <input type="text" name="adminRemarks" class="remarks-input"
+                                               placeholder="Optional admin remark...">
+                                        <div class="action-btn-row">
+                                            <button type="submit" class="btn btn-success btn-sm"
+                                                    onclick="return confirm('Confirm physical verification and mark this item RESOLVED?');">
+                                                Confirm &amp; Approve
+                                            </button>
+                                            <button type="submit"
+                                                    th:formaction="@{/admin/requests/{id}/reject(id=${req.id})}"
+                                                    class="btn btn-danger btn-sm"
+                                                    onclick="return confirm('Reject this request and reopen the item post?');">
+                                                Reject
+                                            </button>
+                                        </div>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div th:if="${#lists.isEmpty(pendingRequests)}" class="empty-state">
+                    <h3>All caught up!</h3>
+                    <p>There are no pending helpdesk claims or found-item drop-off reports right now.</p>
+                </div>
+            </section>
+
+            <!-- 2. Manage All Posts Table -->
+            <section class="card">
+                <div class="card-header-row">
+                    <h2 class="section-heading">Manage All Campus Posts</h2>
+                    <span style="font-size: 13px; color: var(--text-muted);"
+                          th:text="${#lists.size(allPosts)} + ' Total Post(s)'">0 Posts</span>
+                </div>
+
+                <div th:if="${!#lists.isEmpty(allPosts)}" class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Item &amp; Category</th>
+                                <th>Type</th>
+                                <th>Status</th>
+                                <th>Campus Location</th>
+                                <th>Reporter</th>
+                                <th>Event Date</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="post : ${allPosts}">
+                                <td th:text="'#' + ${post.id}">#1</td>
+                                <td>
+                                    <div style="font-weight: 700; color: var(--text-dark);" th:text="${post.title}">Title</div>
+                                    <div style="font-size: 12px; color: var(--text-muted);" th:text="${post.category}">Category</div>
+                                </td>
+                                <td>
+                                    <span class="badge"
+                                          th:classappend="${post.postType.name() == 'LOST'} ? 'badge-lost' : 'badge-found'"
+                                          th:text="${post.postType.displayName}">LOST</span>
+                                </td>
+                                <td>
+                                    <span class="badge"
+                                          th:classappend="${post.status.name() == 'OPEN'} ? 'badge-open' : (${post.status.name() == 'PENDING_APPROVAL'} ? 'badge-pending' : 'badge-resolved')"
+                                          th:text="${post.status.displayName}">OPEN</span>
+                                </td>
+                                <td th:text="${post.location}">AB4 Building</td>
+                                <td>
+                                    <div th:text="${post.reporterName}">Name</div>
+                                    <div style="font-size: 12px; color: var(--text-muted);" th:text="${post.reporterStudentId}">ID</div>
+                                </td>
+                                <td th:text="${#temporals.format(post.eventDate, 'dd MMM yyyy')}">Date</td>
+                                <td>
+                                    <form th:action="@{/admin/posts/{id}/delete(id=${post.id})}" method="post">
+                                        <button type="submit" class="btn btn-danger btn-sm"
+                                                onclick="return confirm('Delete this post and any linked helpdesk requests permanently?');">
+                                            Delete
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div th:if="${#lists.isEmpty(allPosts)}" class="empty-state">
+                    <h3>No posts found</h3>
+                </div>
+            </section>
+
+            <!-- 3. Processed Requests History -->
+            <section th:if="${!#lists.isEmpty(processedRequests)}" class="card">
+                <div class="card-header-row">
+                    <h2 class="section-heading">Processed Request History</h2>
+                    <span style="font-size: 12.5px; color: var(--text-muted);">Approved &amp; Rejected Log</span>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Ref ID</th>
+                                <th>Type</th>
+                                <th>Item</th>
+                                <th>Requester</th>
+                                <th>Decision</th>
+                                <th>Admin Remarks</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="req : ${processedRequests}">
+                                <td style="font-weight: 700;" th:text="${req.referenceCode}">DIU-HD-0001</td>
+                                <td th:text="${req.requestType.displayName}">Claim</td>
+                                <td th:text="${req.itemPost.title}">Item Title</td>
+                                <td th:text="${req.requesterName} + ' (' + ${req.requesterStudentId} + ')'">Student</td>
+                                <td>
+                                    <span class="badge"
+                                          th:classappend="${req.status.name() == 'APPROVED'} ? 'badge-resolved' : 'badge-rejected'"
+                                          th:text="${req.status.displayName}">Approved</span>
+                                </td>
+                                <td th:text="${req.adminRemarks != null ? req.adminRemarks : '-'}">Verified</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+</body>
+</html>

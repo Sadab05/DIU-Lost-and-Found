@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+<div class="app-layout">
+    <aside th:replace="~{fragments/layout :: sidebar(${activePage})}"></aside>
+
+    <div class="main-wrapper">
+        <header th:replace="~{fragments/layout :: topbar('DIU Lost & Found Portal')}"></header>
+
+        <main class="page-content">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Dashboard</h1>
+                    <p class="page-subtitle">Daffodil International University — Campus Lost &amp; Found Portal</p>
+                </div>
+                <a th:href="@{/post/new}" class="btn btn-primary">+ Post Lost / Found Item</a>
+            </div>
+
+            <!-- Flash Messages & Helpdesk Reference Banner -->
+            <div th:if="${successMessage}" class="alert alert-success">
+                <div>
+                    <strong>Success!</strong>
+                    <span th:text="${successMessage}"></span>
+                    <div th:if="${referenceCode}" style="margin-top: 6px;">
+                        Your Helpdesk Reference ID:
+                        <span class="ref-code-badge" th:text="${referenceCode}">DIU-HD-0001</span>
+                    </div>
+                </div>
+            </div>
+
+            <div th:if="${errorMessage}" class="alert alert-danger">
+                <div><strong>Notice:</strong> <span th:text="${errorMessage}"></span></div>
+            </div>
+
+            <div th:if="${param.logout}" class="alert alert-info">
+                <div>You have been securely logged out of the Admin Helpdesk panel.</div>
+            </div>
+
+            <!-- DIU Student Portal-Style Hero Banner Card -->
+            <section class="hero-banner">
+                <div class="hero-emblem-col">
+                    <div class="hero-logo-circle">
+                        <img th:src="@{/images/diu-logo.png}"
+                             onerror="this.onerror=null; this.src='/images/diu-logo.svg';"
+                             alt="DIU Crest">
+                    </div>
+                    <span class="active-pill">&#10003; Helpdesk Active</span>
+                </div>
+
+                <div class="hero-info-col">
+                    <h2 class="hero-title">DIU Lost &amp; Found Helpdesk</h2>
+                    <p class="hero-desc">
+                        Lost something around Daffodil Smart City or found an unattended item?
+                        Post it here without logging in, or submit a claim / found report and verify
+                        with your DIU Student ID at the campus Helpdesk counter.
+                    </p>
+
+                    <div class="hero-stats-grid">
+                        <div class="hero-stat-item">
+                            <div class="hero-stat-label">Total Posts</div>
+                            <div class="hero-stat-value" th:text="${totalPosts}">0</div>
+                        </div>
+                        <div class="hero-stat-item">
+                            <div class="hero-stat-label">Lost Items</div>
+                            <div class="hero-stat-value lost-num" th:text="${lostCount}">0</div>
+                        </div>
+                        <div class="hero-stat-item">
+                            <div class="hero-stat-label">Found Items</div>
+                            <div class="hero-stat-value found-num" th:text="${foundCount}">0</div>
+                        </div>
+                        <div class="hero-stat-item">
+                            <div class="hero-stat-label">Resolved Cases</div>
+                            <div class="hero-stat-value resolved-num" th:text="${resolvedCount}">0</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Portal Quick-Action Colored Tiles -->
+            <section class="card">
+                <div class="card-header-row">
+                    <h2 class="section-heading">Quick Services</h2>
+                    <span style="font-size: 12.5px; color: var(--text-muted);">Helpdesk Office: AB4 Ground Floor &bull; Sun–Thu, 9:00 AM – 5:00 PM</span>
+                </div>
+
+                <div class="quick-tiles-grid">
+                    <a th:href="@{/post/new}" class="quick-tile tile-indigo">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="8" x2="12" y2="16"></line>
+                            <line x1="8" y1="12" x2="16" y2="12"></line>
+                        </svg>
+                        <span>Post Lost / Found Item</span>
+                        <span class="quick-tile-sub">Report a missing or found item</span>
+                    </a>
+
+                    <a th:href="@{/lost}" class="quick-tile tile-cyan">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <span>View Lost Items</span>
+                        <span class="quick-tile-sub">Help fellow students find items</span>
+                    </a>
+
+                    <a th:href="@{/found}" class="quick-tile tile-green">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                        </svg>
+                        <span>View Found Items</span>
+                        <span class="quick-tile-sub">Browse &amp; claim items at Helpdesk</span>
+                    </a>
+
+                    <a th:href="@{/admin/dashboard}" class="quick-tile tile-purple">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        </svg>
+                        <span>Admin Portal</span>
+                        <span class="quick-tile-sub">Verify claims &amp; manage posts</span>
+                    </a>
+                </div>
+            </section>
+
+            <!-- Search & Category Filter -->
+            <section class="card">
+                <div class="card-header-row">
+                    <h2 class="section-heading">All Campus Posts</h2>
+                    <span style="font-size: 13px; color: var(--text-muted);"
+                          th:text="'Showing ' + ${#lists.size(posts)} + ' item(s)'">Showing 0 items</span>
+                </div>
+
+                <form th:action="@{/}" method="get" class="filter-bar" style="margin-bottom: 20px;">
+                    <div class="filter-input">
+                        <input type="text" name="keyword" th:value="${keyword}" class="form-control"
+                               placeholder="Search by item name, description, or campus building (e.g., Calculator, AB4, Library)...">
+                    </div>
+
+                    <div class="filter-select">
+                        <select name="category" class="form-control">
+                            <option value="">All Categories</option>
+                            <option th:each="cat : ${categories}"
+                                    th:value="${cat}"
+                                    th:text="${cat}"
+                                    th:selected="${cat == selectedCategory}">Electronics</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Search</button>
+                    <a th:if="${!#strings.isEmpty(keyword) or !#strings.isEmpty(selectedCategory)}"
+                       th:href="@{/}" class="btn btn-outline">Reset</a>
+                </form>
+
+                <!-- Posts Grid -->
+                <div th:if="${!#lists.isEmpty(posts)}" class="posts-grid">
+                    <th:block th:each="post : ${posts}">
+                        <article th:replace="~{fragments/layout :: postCard(${post})}"></article>
+                    </th:block>
+                </div>
+
+                <div th:if="${#lists.isEmpty(posts)}" class="empty-state">
+                    <h3>No matching items found</h3>
+                    <p>Try clearing your search filter or post a new Lost/Found query.</p>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+</body>
+</html>

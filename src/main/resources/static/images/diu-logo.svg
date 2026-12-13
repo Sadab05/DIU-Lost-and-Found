@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 250" width="240" height="250" role="img" aria-label="Daffodil International University Logo">
+  <!-- Outer Grey Shield Border -->
+  <path d="M54 8 H186 L212 36 C198 78 202 128 210 166 C200 198 164 218 120 242 C76 218 40 198 30 166 C38 128 42 78 28 36 Z"
+        fill="#808285"/>
+  <!-- Inner Royal Blue Shield -->
+  <path d="M60 15 H180 L203 39 C190 79 193 126 201 162 C192 190 160 208 120 230 C80 208 48 190 39 162 C47 126 50 79 37 39 Z"
+        fill="#16469D"/>
+
+  <!-- White Top Star -->
+  <polygon points="120,21 122.4,28 129.8,28 123.8,32.2 126.1,39.2 120,35 113.9,39.2 116.2,32.2 110.2,28 117.6,28"
+           fill="#FFFFFF"/>
+
+  <!-- University Name Banner -->
+  <text x="120" y="53" text-anchor="middle" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" letter-spacing="0.1">
+    Daffodil International University
+  </text>
+
+  <!-- Orbital Rings -->
+  <ellipse cx="120" cy="107" rx="58" ry="15" transform="rotate(-26 120 107)" fill="none" stroke="#FFFFFF" stroke-width="2.2"/>
+  <ellipse cx="120" cy="107" rx="58" ry="15" transform="rotate(26 120 107)" fill="none" stroke="#FFFFFF" stroke-width="2.2"/>
+
+  <!-- Sky Blue Globe -->
+  <circle cx="120" cy="107" r="36" fill="#46BFEF" stroke="#FFFFFF" stroke-width="2"/>
+  <!-- Globe Latitude & Longitude Lines -->
+  <ellipse cx="120" cy="107" rx="18" ry="36" fill="none" stroke="#16469D" stroke-width="1.6"/>
+  <line x1="120" y1="71" x2="120" y2="143" stroke="#16469D" stroke-width="1.6"/>
+  <line x1="84" y1="107" x2="156" y2="107" stroke="#16469D" stroke-width="1.6"/>
+  <path d="M89 90 Q120 98 151 90" fill="none" stroke="#16469D" stroke-width="1.5"/>
+  <path d="M89 124 Q120 116 151 124" fill="none" stroke="#16469D" stroke-width="1.5"/>
+
+  <!-- Open Book -->
+  <path d="M90 124 L100 101 Q110 97 120 103 Q130 97 140 101 L150 124 Q134 119 120 126 Q106 119 90 124 Z"
+        fill="#E5E7EB" stroke="#1F2937" stroke-width="2.2"/>
+  <line x1="120" y1="103" x2="120" y2="126" stroke="#1F2937" stroke-width="2"/>
+
+  <!-- DIU Letters -->
+  <text x="80" y="176" text-anchor="middle" fill="#E8ECF2" font-family="Segoe UI, Arial, sans-serif" font-size="34" font-weight="800" transform="rotate(22 80 176)">D</text>
+  <text x="120" y="190" text-anchor="middle" fill="#E8ECF2" font-family="Segoe UI, Arial, sans-serif" font-size="34" font-weight="800">I</text>
+  <text x="160" y="176" text-anchor="middle" fill="#E8ECF2" font-family="Segoe UI, Arial, sans-serif" font-size="34" font-weight="800" transform="rotate(-22 160 176)">U</text>
+
+  <!-- Green Scroll Ribbon -->
+  <path d="M26 126 C14 148 16 184 36 202 C58 220 92 224 120 245 C148 224 182 220 204 202 C224 184 226 148 214 126 L198 134 C205 154 200 178 184 190 C166 204 140 208 120 225 C100 208 74 204 56 190 C40 178 35 154 42 134 Z"
+        fill="#49B647" stroke="#808285" stroke-width="4" stroke-linejoin="round"/>
+
+  <!-- Ribbon Rolled Ends -->
+  <path d="M26 126 C18 122 10 132 10 152 L24 166 L36 144 Z" fill="#808285"/>
+  <path d="M214 126 C222 122 230 132 230 152 L216 166 L204 144 Z" fill="#808285"/>
+
+  <!-- Red Circle Emblem at Base -->
+  <circle cx="120" cy="228" r="12" fill="#EB1C24"/>
+</svg>

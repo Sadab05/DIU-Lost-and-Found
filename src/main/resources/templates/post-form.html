@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Post Lost or Found Item')}"></head>
+<body>
+<div class="app-layout">
+    <aside th:replace="~{fragments/layout :: sidebar(${activePage})}"></aside>
+
+    <div class="main-wrapper">
+        <header th:replace="~{fragments/layout :: topbar('Post a Lost / Found Query')}"></header>
+
+        <main class="page-content">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Post a Lost or Found Item</h1>
+                    <p class="page-subtitle">No login required — fill in accurate item and contact details to speed up verification.</p>
+                </div>
+                <a th:href="@{/}" class="btn btn-outline">&larr; Back to Dashboard</a>
+            </div>
+
+            <div class="card form-container">
+                <div class="alert alert-info">
+                    <div>
+                        <strong>Found Item Reminder:</strong>
+                        If you are posting a <strong>FOUND</strong> item, please drop the found item at the
+                        <strong>DIU Lost &amp; Found Helpdesk</strong> for safekeeping.
+                    </div>
+                </div>
+
+                <form th:action="@{/post/new}" th:object="${itemPost}" method="post" enctype="multipart/form-data">
+                    <div class="form-grid">
+                        <!-- Post Type Selector -->
+                        <div class="form-group full-width">
+                            <label class="form-label">Post Type <span class="required-star">*</span></label>
+                            <div class="post-type-selector">
+                                <label class="type-option-card">
+                                    <input type="radio" th:field="*{postType}" value="LOST">
+                                    <div>
+                                        <strong style="color: var(--diu-red);">Lost an Item</strong>
+                                        <div class="form-hint">I misplaced something on campus</div>
+                                    </div>
+                                </label>
+                                <label class="type-option-card">
+                                    <input type="radio" th:field="*{postType}" value="FOUND">
+                                    <div>
+                                        <strong style="color: var(--diu-forest);">Found an Item</strong>
+                                        <div class="form-hint">I found an item &amp; will drop it at Helpdesk</div>
+                                    </div>
+                                </label>
+                            </div>
+                            <span class="field-error" th:if="${#fields.hasErrors('postType')}" th:errors="*{postType}"></span>
+                        </div>
+
+                        <!-- Item Title -->
+                        <div class="form-group full-width">
+                            <label for="title" class="form-label">Item Title <span class="required-star">*</span></label>
+                            <input id="title" type="text" th:field="*{title}" class="form-control"
+                                   placeholder="e.g., Casio Scientific Calculator, DIU Student ID Card, Black Wallet">
+                            <span class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></span>
+                        </div>
+
+                        <!-- Category -->
+                        <div class="form-group">
+                            <label for="category" class="form-label">Category <span class="required-star">*</span></label>
+                            <select id="category" th:field="*{category}" class="form-control">
+                                <option value="">-- Select Category --</option>
+                                <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat}">Electronics</option>
+                            </select>
+                            <span class="field-error" th:if="${#fields.hasErrors('category')}" th:errors="*{category}"></span>
+                        </div>
+
+                        <!-- Event Date -->
+                        <div class="form-group">
+                            <label for="eventDate" class="form-label">Date Lost / Found <span class="required-star">*</span></label>
+                            <input id="eventDate" type="date" th:field="*{eventDate}" class="form-control">
+                            <span class="field-error" th:if="${#fields.hasErrors('eventDate')}" th:errors="*{eventDate}"></span>
+                        </div>
+
+                        <!-- Campus Location -->
+                        <div class="form-group full-width">
+                            <label for="location" class="form-label">Campus Location <span class="required-star">*</span></label>
+                            <input id="location" type="text" th:field="*{location}" list="campusLocations" class="form-control"
+                                   placeholder="e.g., AB4 Building (Room 504), Knowledge Tower, DSC Cafeteria">
+                            <datalist id="campusLocations">
+                                <option th:each="loc : ${locations}" th:value="${loc}"></option>
+                            </datalist>
+                            <span class="field-error" th:if="${#fields.hasErrors('location')}" th:errors="*{location}"></span>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="form-group full-width">
+                            <label for="description" class="form-label">Detailed Description <span class="required-star">*</span></label>
+                            <textarea id="description" th:field="*{description}" class="form-control"
+                                      placeholder="Mention color, brand, distinguishing marks, or room number. For Found items, keep one small secret detail for ownership verification."></textarea>
+                            <span class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></span>
+                        </div>
+
+                        <!-- Reporter Details -->
+                        <div class="form-group">
+                            <label for="reporterName" class="form-label">Your Full Name <span class="required-star">*</span></label>
+                            <input id="reporterName" type="text" th:field="*{reporterName}" class="form-control"
+                                   placeholder="e.g., Jawad Jafry Sadab">
+                            <span class="field-error" th:if="${#fields.hasErrors('reporterName')}" th:errors="*{reporterName}"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="reporterStudentId" class="form-label">DIU Student / Employee ID <span class="required-star">*</span></label>
+                            <input id="reporterStudentId" type="text" th:field="*{reporterStudentId}" class="form-control"
+                                   placeholder="e.g., 252-15-256">
+                            <span class="field-error" th:if="${#fields.hasErrors('reporterStudentId')}" th:errors="*{reporterStudentId}"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="reporterContact" class="form-label">Phone Number or DIU Email <span class="required-star">*</span></label>
+                            <input id="reporterContact" type="text" th:field="*{reporterContact}" class="form-control"
+                                   placeholder="e.g., 017XX-XXXXXX or 252-15-256@diu.edu.bd">
+                            <span class="field-error" th:if="${#fields.hasErrors('reporterContact')}" th:errors="*{reporterContact}"></span>
+                        </div>
+
+                        <!-- Optional Image Upload -->
+                        <div class="form-group">
+                            <label for="imageFile" class="form-label">Item Photo (Optional)</label>
+                            <input id="imageFile" type="file" name="imageFile" accept="image/*" class="form-control">
+                            <span class="form-hint">PNG, JPG, or WEBP up to 5 MB. If omitted, a default icon will be shown.</span>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Submit Item Post</button>
+                        <a th:href="@{/}" class="btn btn-outline">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

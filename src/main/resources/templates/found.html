@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Found Items')}"></head>
+<body>
+<div class="app-layout">
+    <aside th:replace="~{fragments/layout :: sidebar(${activePage})}"></aside>
+
+    <div class="main-wrapper">
+        <header th:replace="~{fragments/layout :: topbar('Found Items Directory')}"></header>
+
+        <main class="page-content">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Found Items at DIU</h1>
+                    <p class="page-subtitle">Recognize your belongings? Submit an ownership claim and verify with your DIU Student ID at the Helpdesk.</p>
+                </div>
+                <a th:href="@{/post/new(type='FOUND')}" class="btn btn-success">+ Post a Found Item</a>
+            </div>
+
+            <section class="card">
+                <div class="card-header-row">
+                    <h2 class="section-heading">Filter Found Items</h2>
+                    <span class="badge badge-found" th:text="${#lists.size(posts)} + ' Found Post(s)'">0 Found Posts</span>
+                </div>
+
+                <form th:action="@{/found}" method="get" class="filter-bar" style="margin-bottom: 20px;">
+                    <div class="filter-input">
+                        <input type="text" name="keyword" th:value="${keyword}" class="form-control"
+                               placeholder="Search found items by title, description, or campus spot...">
+                    </div>
+                    <div class="filter-select">
+                        <select name="category" class="form-control">
+                            <option value="">All Categories</option>
+                            <option th:each="cat : ${categories}"
+                                    th:value="${cat}"
+                                    th:text="${cat}"
+                                    th:selected="${cat == selectedCategory}">Electronics</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                    <a th:if="${!#strings.isEmpty(keyword) or !#strings.isEmpty(selectedCategory)}"
+                       th:href="@{/found}" class="btn btn-outline">Reset</a>
+                </form>
+
+                <div th:if="${!#lists.isEmpty(posts)}" class="posts-grid">
+                    <th:block th:each="post : ${posts}">
+                        <article th:replace="~{fragments/layout :: postCard(${post})}"></article>
+                    </th:block>
+                </div>
+
+                <div th:if="${#lists.isEmpty(posts)}" class="empty-state">
+                    <h3>No found item posts match your search</h3>
+                    <p>Found something on campus? Click "Post a Found Item" to help return it to its owner.</p>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+</body>
+</html>
